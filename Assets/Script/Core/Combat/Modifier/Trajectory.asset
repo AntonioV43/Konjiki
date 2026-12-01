@@ -21,7 +21,7 @@ MonoBehaviour:
   waveAmplitude: 6
   bounceCount: 100
   bounceOnEnemy: 1
-  orbitCount: 10
+  orbitCount: 3
   orbitRadius: 1.8
   orbitAngularSpeed: 200
   orbitDamageMultiplier: 0.4

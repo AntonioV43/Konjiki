@@ -8,6 +8,7 @@ public class Projectile : MonoBehaviour
     public LayerMask wallMask; // Set ke layer "Wall" pada Tilemap tembok
 
     private IStatOwner attacker;
+    private Transform attackerTransform;
     private Vector2 direction;
     private float speed;
     private float maxRange;
@@ -18,6 +19,7 @@ public class Projectile : MonoBehaviour
     private CircleCollider2D circleCol;
     private ProjectileRuntimeState state;
     private readonly Dictionary<int, float> hitNextAllowedTime = new Dictionary<int, float>();
+    private readonly Collider2D[] targetBuffer = new Collider2D[16];
 
     public Vector2 Direction => direction;
     public float Speed => speed;
@@ -41,6 +43,7 @@ public class Projectile : MonoBehaviour
     public void Init(IStatOwner owner, Vector2 dir, float moveSpeed, float travelRange, int dmg, ProjectileRuntimeState runtimeState = null)
     {
         attacker = owner;
+        attackerTransform = (owner as MonoBehaviour)?.transform;
         direction = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.up;
         speed = Mathf.Max(0.1f, moveSpeed);
         maxRange = Mathf.Max(0.1f, travelRange);
@@ -63,7 +66,11 @@ public class Projectile : MonoBehaviour
                 return;
             }
 
-            Destroy(gameObject, (maxRange / speed) + 2f);
+            float maxLifetime = state.isBoomerang
+                ? ((maxRange / speed) * 3f) + 2f
+                : (maxRange / speed) + 2f;
+
+            Destroy(gameObject, maxLifetime);
         }
     }
 
@@ -107,34 +114,67 @@ public class Projectile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Pergerakan peluru Orbit dikendalikan langsung oleh ProjectileModifierHandler
         if (state != null && state.isOrbiting)
             return;
 
         float dt = Time.fixedDeltaTime;
         elapsedTime += dt;
 
+        // 1. Fase Boomerang Return: arahkan peluru kembali ke posisi Player
+        if (state != null && state.isBoomerang && state.isReturning)
+        {
+            if (attackerTransform == null)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Vector2 toOwner = (Vector2)attackerTransform.position - (Vector2)transform.position;
+            float distToOwner = toOwner.magnitude;
+
+            if (distToOwner <= state.boomerangCatchRadius)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            direction = toOwner.normalized;
+        }
+        // 2. Behaviour Homing: belok mengejar musuh terdekat (aktif saat terbang maju maupun saat boomerang pulang)
+        else if (state != null && state.homingRadius > 0f && state.homingTurnSpeed > 0f)
+        {
+            ApplyHomingSteering(dt);
+        }
+
+        float currentSpeed = (state != null && state.isBoomerang && state.isReturning)
+            ? speed * state.boomerangReturnSpeedMult
+            : speed;
+
         Vector2 moveStep;
         if (state != null && state.waveFrequency > 0f && state.waveAmplitude > 0f)
         {
             Vector2 perpendicular = new Vector2(-direction.y, direction.x);
             float waveOffset = Mathf.Sin(elapsedTime * state.waveFrequency) * state.waveAmplitude;
-            Vector2 finalVelocity = (direction * speed) + (perpendicular * waveOffset);
+            Vector2 finalVelocity = (direction * currentSpeed) + (perpendicular * waveOffset);
             moveStep = finalVelocity * dt;
         }
         else
         {
-            moveStep = direction * (speed * dt);
+            moveStep = direction * (currentSpeed * dt);
         }
 
         float stepDistance = moveStep.magnitude;
         if (stepDistance <= 0.0001f) return;
 
-        float remainingRange = maxRange - traveledDistance;
-        if (stepDistance >= remainingRange)
+        // Cek batas jarak tempuh untuk fase maju
+        if (state == null || !state.isBoomerang || !state.isReturning)
         {
-            moveStep = moveStep.normalized * remainingRange;
-            stepDistance = remainingRange;
+            float remainingRange = maxRange - traveledDistance;
+            if (stepDistance >= remainingRange)
+            {
+                moveStep = moveStep.normalized * remainingRange;
+                stepDistance = remainingRange;
+            }
         }
 
         if (wallMask.value != 0 && TryHandleWallSweep(moveStep.normalized, stepDistance))
@@ -150,7 +190,80 @@ public class Projectile : MonoBehaviour
         UpdateRotation(moveStep);
 
         if (traveledDistance >= maxRange)
-            Destroy(gameObject);
+        {
+            if (state != null && state.isBoomerang && !state.isReturning)
+            {
+                StartBoomerangReturn();
+                return;
+            }
+
+            if (state == null || !state.isBoomerang)
+                Destroy(gameObject);
+        }
+    }
+
+    private void ApplyHomingSteering(float dt)
+    {
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(hitMask);
+        filter.useTriggers = true;
+
+        int count = Physics2D.OverlapCircle(transform.position, state.homingRadius, filter, targetBuffer);
+        if (count <= 0) return;
+
+        Transform bestTarget = null;
+        float bestSqrDist = float.PositiveInfinity;
+        Vector2 currentPos = transform.position;
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D col = targetBuffer[i];
+            if (col == null) continue;
+
+            if (!col.TryGetComponent<EnemyController>(out var enemy) || enemy.Stats.IsDead)
+                continue;
+
+            // Abaikan target yang baru saja ditusuk (kecuali boomerang yang sedang pulang)
+            if (hitNextAllowedTime.TryGetValue(enemy.GetInstanceID(), out float nextTime) && Time.time < nextTime)
+                continue;
+
+            float sqrDist = ((Vector2)enemy.transform.position - currentPos).sqrMagnitude;
+            if (sqrDist < bestSqrDist)
+            {
+                bestSqrDist = sqrDist;
+                bestTarget = enemy.transform;
+            }
+        }
+
+        if (bestTarget == null) return;
+
+        Vector2 desiredDir = ((Vector2)bestTarget.position - currentPos).normalized;
+        float currentAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        float targetAngle = Mathf.Atan2(desiredDir.y, desiredDir.x) * Mathf.Rad2Deg;
+
+        float nextAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, state.homingTurnSpeed * dt);
+        float rad = nextAngle * Mathf.Deg2Rad;
+        direction = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)).normalized;
+    }
+
+    private void StartBoomerangReturn()
+    {
+        if (state == null || state.isReturning) return;
+
+        state.isReturning = true;
+        // Reset daftar musuh yang pernah kena agar bisa terkena damage lagi saat peluru berbalik pulang
+        hitNextAllowedTime.Clear();
+
+        if (attackerTransform != null)
+        {
+            Vector2 toOwner = (Vector2)attackerTransform.position - (Vector2)transform.position;
+            if (toOwner.sqrMagnitude > 0.0001f)
+                SetDirection(toOwner.normalized);
+        }
+        else
+        {
+            SetDirection(-direction);
+        }
     }
 
     private bool TryHandleWallSweep(Vector2 moveDir, float distance)
@@ -169,7 +282,7 @@ public class Projectile : MonoBehaviour
 
         traveledDistance += hit.distance;
 
-        if (state != null && state.remainingBounce > 0 && traveledDistance < maxRange)
+        if (state != null && state.remainingBounce > 0)
         {
             state.remainingBounce--;
             Vector2 safePos = hit.centroid + hit.normal * 0.02f;
@@ -226,12 +339,22 @@ public class Projectile : MonoBehaviour
         foreach (var mod in state.activeModifiers)
             mod.OnProjectileHit(this, attacker, enemy, hitPoint);
 
+        // Prioritas 1: Piercing menembus musuh
         if (state.remainingPierce > 0)
         {
             state.remainingPierce--;
+            damage = Mathf.Max(1, Mathf.RoundToInt(damage * state.pierceDamageMultiplier));
             return;
         }
 
+        // Prioritas 2: Boomerang langsung berbalik pulang jika mengenai musuh saat fase maju
+        if (!state.isOrbiting && state.isBoomerang && !state.isReturning)
+        {
+            StartBoomerangReturn();
+            return;
+        }
+
+        // Prioritas 3: Bounce memantul dari musuh
         if (!state.isOrbiting && state.bounceOnEnemy && state.remainingBounce > 0)
         {
             state.remainingBounce--;

@@ -477,6 +477,7 @@ MonoBehaviour:
   activeModifiers:
   - {fileID: 11400000, guid: 6012c454296158741903aa1ab04e40a5, type: 2}
   - {fileID: 11400000, guid: 65329a4f5b0e70448ad8a25cb3bde99e, type: 2}
+  - {fileID: 11400000, guid: fdc79e11d5315ae4787e3854ff95f24f, type: 2}
 --- !u!114 &1973063016 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9047691392540380323, guid: 3fe45b5efdabd664ea19b6af7fe7a4f4, type: 3}

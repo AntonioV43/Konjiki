@@ -13,11 +13,11 @@ public enum ModifierCategory
 
 public struct ProjectileSpawnPlan
 {
-    public int burstCount;      // Gelombang tembakan beruntun (default 1)
-    public int radialCount;     // Sebaran melingkar 360 derajat (default 1)
-    public int spreadCount;     // Peluru dalam satu cone sudut (default 1)
-    public float spreadAngle;   // Total sudut cone dalam derajat
-    public float burstInterval; // Jeda antar tembakan pada mode Burst
+    public int burstCount;
+    public int radialCount;
+    public int spreadCount;
+    public float spreadAngle;
+    public float burstInterval;
     public float speed;
     public float range;
     public float sizeMultiplier;
@@ -26,12 +26,26 @@ public struct ProjectileSpawnPlan
 
 public class ProjectileRuntimeState
 {
-    public int remainingPierce = 0;
+    // Trajectory state
     public int remainingBounce = 0;
     public bool bounceOnEnemy = false;
-    public float homingStrength = 0f;
     public float waveFrequency = 0f;
     public float waveAmplitude = 0f;
     public bool isOrbiting = false;
+
+    // Behaviour: Piercing
+    public int remainingPierce = 0;
+    public float pierceDamageMultiplier = 1f;
+
+    // Behaviour: Homing
+    public float homingRadius = 0f;
+    public float homingTurnSpeed = 0f;
+
+    // Behaviour: Boomerang
+    public bool isBoomerang = false;
+    public bool isReturning = false;
+    public float boomerangReturnSpeedMult = 1.2f;
+    public float boomerangCatchRadius = 0.6f;
+
     public List<ProjectileModifierSO> activeModifiers = new List<ProjectileModifierSO>();
 }
