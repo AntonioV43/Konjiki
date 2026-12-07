@@ -20,10 +20,11 @@ public class PlayerController : MonoBehaviour, IStatOwner
     public float moveSpeed = 5f;
     public bool normalizeDiagonal = true;
 
-    [Header("Rotation")]
-    public bool rotateTowardsMouse = true;
+    [Header("Rotation & Aim")]
+    public bool rotateTowardsAim = true;
     public bool rotateTowardsMovement = false;
     public float rotationSpeed = 720f;
+    [Range(0.05f, 0.5f)] public float controllerAimDeadzone = 0.2f;
 
     [Header("Dash Settings")]
     public float dashSpeed = 15f;
@@ -55,6 +56,8 @@ public class PlayerController : MonoBehaviour, IStatOwner
 
     private Vector2 moveInput;
     private Vector2 lastMoveDirection = Vector2.down;
+    private Vector2 lastAimDirection = Vector2.up;
+    private bool hasUsedRightStick;
 
     private float dashTimer;
     private float dashCooldownTimer;
@@ -115,6 +118,7 @@ public class PlayerController : MonoBehaviour, IStatOwner
     private void Update()
     {
         ReadInput();
+        UpdateAimDirection();
 
         UpdateMoveState();
         UpdateDashState();
@@ -122,10 +126,10 @@ public class PlayerController : MonoBehaviour, IStatOwner
 
         if (dashState != DashState.Dashing)
         {
-            if (rotateTowardsMouse)
-                RotateTowardsMouse();
+            if (rotateTowardsAim)
+                RotateTowards(lastAimDirection);
             else if (rotateTowardsMovement && moveInput.sqrMagnitude > 0.01f)
-                RotateTowardsMovement();
+                RotateTowards(moveInput.normalized);
         }
     }
 
@@ -147,6 +151,34 @@ public class PlayerController : MonoBehaviour, IStatOwner
 
         if (moveInput.sqrMagnitude > 0.01f)
             lastMoveDirection = moveInput.normalized;
+    }
+
+    private void UpdateAimDirection()
+    {
+        if (input.isUsingGamepad)
+        {
+            float deadzoneSqr = controllerAimDeadzone * controllerAimDeadzone;
+            if (input.look.sqrMagnitude >= deadzoneSqr)
+            {
+                lastAimDirection = input.look.normalized;
+                hasUsedRightStick = true;
+            }
+            else if (!hasUsedRightStick && moveInput.sqrMagnitude > 0.01f)
+            {
+                // Jika analog kanan belum pernah disentuh, ikuti arah gerak analog kiri
+                lastAimDirection = moveInput.normalized;
+            }
+        }
+        else
+        {
+            hasUsedRightStick = false;
+            if (TryGetMouseWorldPosition(out Vector3 mouseWorldPos))
+            {
+                Vector2 mouseDir = (Vector2)(mouseWorldPos - transform.position);
+                if (mouseDir.sqrMagnitude > 0.001f)
+                    lastAimDirection = mouseDir.normalized;
+            }
+        }
     }
 
     private bool TryGetMouseWorldPosition(out Vector3 mouseWorldPos)
@@ -187,27 +219,11 @@ public class PlayerController : MonoBehaviour, IStatOwner
         ApplyVelocity(direction * moveSpeed);
     }
 
-    private void RotateTowardsMouse()
+    private void RotateTowards(Vector2 lookDirection)
     {
-        if (!TryGetMouseWorldPosition(out Vector3 mouseWorldPos)) return;
+        if (lookDirection.sqrMagnitude <= 0.001f) return;
 
-        Vector2 lookDirection = (Vector2)(mouseWorldPos - transform.position);
-        if (lookDirection.sqrMagnitude > 0.001f)
-        {
-            float targetAngle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
-            Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle - 90f);
-
-            transform.rotation = Quaternion.RotateTowards(
-                transform.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime
-            );
-        }
-    }
-
-    private void RotateTowardsMovement()
-    {
-        float targetAngle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg;
+        float targetAngle = Mathf.Atan2(lookDirection.y, lookDirection.x) * Mathf.Rad2Deg;
         Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle - 90f);
 
         transform.rotation = Quaternion.RotateTowards(
@@ -366,17 +382,22 @@ public class PlayerController : MonoBehaviour, IStatOwner
 
     private Vector2 GetConsistentShootDirection(Vector3 spawnPos)
     {
-        if (rotateTowardsMouse && TryGetMouseWorldPosition(out Vector3 mouseWorldPos))
+        if (!rotateTowardsAim)
+            return lastMoveDirection.sqrMagnitude > 0.0001f ? lastMoveDirection.normalized : Vector2.down;
+
+        // Jika memakai controller, tembak searah arah bidik analog kanan
+        if (input.isUsingGamepad)
+            return lastAimDirection.sqrMagnitude > 0.0001f ? lastAimDirection.normalized : Vector2.up;
+
+        // Jika memakai mouse, hitung vektor presisi dari firePoint ke posisi kursor
+        if (TryGetMouseWorldPosition(out Vector3 mouseWorldPos))
         {
             Vector2 aimDir = (Vector2)(mouseWorldPos - spawnPos);
             if (aimDir.sqrMagnitude > 0.0001f)
                 return aimDir.normalized;
         }
 
-        if (rotateTowardsMouse)
-            return ((Vector2)transform.up).sqrMagnitude > 0.0001f ? ((Vector2)transform.up).normalized : Vector2.up;
-
-        return lastMoveDirection.sqrMagnitude > 0.0001f ? lastMoveDirection.normalized : Vector2.down;
+        return lastAimDirection.sqrMagnitude > 0.0001f ? lastAimDirection.normalized : Vector2.up;
     }
 
     #endregion

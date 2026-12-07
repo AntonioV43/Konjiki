@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 1
   description: 
   icon: {fileID: 0}
-  trajectoryType: 2
+  trajectoryType: 0
   waveFrequency: 14
   waveAmplitude: 6
   bounceCount: 100

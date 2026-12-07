@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 0
   description: Double shot
   icon: {fileID: 0}
-  pattern: 1
+  pattern: 0
   additionalProjectiles: 1
   spreadAngle: 90
   stackSpreadBonus: 10

@@ -16,21 +16,21 @@ MonoBehaviour:
   category: 4
   description: 
   icon: {fileID: 0}
-  onHitType: 0
+  onHitType: 2
   triggerChance: 1
   explosionRadius: 2.2
   explosionDamageMultiplier: 0.75
   damagePrimaryTarget: 0
-  explosionVfxPrefab: {fileID: 0}
+  explosionVfxPrefab: {fileID: 2618448626308388121, guid: 99f42304811cda643baec50f51ecb8a4, type: 3}
   chainCount: 3
   chainRadius: 4.5
   chainDamageMultiplier: 0.7
   chainDamageDecay: 0.85
-  chainLineColor: {r: 0.4, g: 0.85, b: 1, a: 1}
+  chainLineColor: {r: 0.65950537, g: 0, b: 1, a: 1}
   chainLineDuration: 0.15
   lingerRadius: 1.8
   lingerDuration: 3
   tickInterval: 0.5
   lingerDamageMultiplier: 0.35
-  lingerZoneColor: {r: 0.3, g: 0.95, b: 0.45, a: 0.85}
+  lingerZoneColor: {r: 1, g: 0.14930184, b: 0, a: 0.85}
   lingerZonePrefab: {fileID: 0}

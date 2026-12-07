@@ -451,6 +451,31 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1951437047}
   m_SourcePrefab: {fileID: 100100000, guid: e2482c9ad21fc7f41b00b1aafa216d40, type: 3}
+--- !u!1 &1381390075 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1206187694642921666, guid: efff2e33870e0ff4f902072020792953, type: 3}
+  m_PrefabInstance: {fileID: 7947151513408038634}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1381390079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381390075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f453f694addf4275988fac205bc91968, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineConfiner2D
+  BoundingShape2D: {fileID: 0}
+  Damping: 0
+  SlowingDistance: 5
+  OversizeWindow:
+    Enabled: 0
+    MaxWindowSize: 0
+    Padding: 0
+  m_LegacyMaxWindowSize: -2
 --- !u!114 &1951437041 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1043195326348628243, guid: e2482c9ad21fc7f41b00b1aafa216d40, type: 3}
@@ -475,9 +500,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileModifierHandler
   activeModifiers:
-  - {fileID: 11400000, guid: 6012c454296158741903aa1ab04e40a5, type: 2}
-  - {fileID: 11400000, guid: 65329a4f5b0e70448ad8a25cb3bde99e, type: 2}
-  - {fileID: 11400000, guid: fdc79e11d5315ae4787e3854ff95f24f, type: 2}
+  - {fileID: 11400000, guid: f080478ec16f8344080ff4bd442a9fea, type: 2}
 --- !u!114 &1973063016 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9047691392540380323, guid: 3fe45b5efdabd664ea19b6af7fe7a4f4, type: 3}
@@ -807,7 +830,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1206187694642921666, guid: efff2e33870e0ff4f902072020792953, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1381390079}
   m_SourcePrefab: {fileID: 100100000, guid: efff2e33870e0ff4f902072020792953, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
