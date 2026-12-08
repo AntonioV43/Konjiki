@@ -17,16 +17,29 @@ public class InputManager : Singleton<InputManager>
             playerInput = FindObjectOfType<PlayerInput>();
         }
     }
+    
+    public void EnableUIInput()
+    {
+        PlayerInput playerInput = FindFirstObjectByType<PlayerInput>();
+        if (playerInput != null)
+        {
+            if (playerInput.TryGetComponent<InputControll>(out var controll))
+                controll.ResetInputs();
+
+            playerInput.SwitchCurrentActionMap("UI");
+        }
+    }
 
     public void EnableGameplayInput()
     {
+        PlayerInput playerInput = FindFirstObjectByType<PlayerInput>();
         if (playerInput != null)
-            playerInput.SwitchCurrentActionMap(GameplayMap);
+        {
+            playerInput.SwitchCurrentActionMap("Player");
+
+            if (playerInput.TryGetComponent<InputControll>(out var controll))
+                controll.ResetInputs();
+        }
     }
 
-    public void EnableUIInput()
-    {
-        if (playerInput != null)
-            playerInput.SwitchCurrentActionMap(UIMap);
-    }
 }

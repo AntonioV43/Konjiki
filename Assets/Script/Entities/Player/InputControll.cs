@@ -102,4 +102,14 @@ public class InputControll : MonoBehaviour
         if (value.isPressed)
             dashPressed = true;
     }
+
+    public void ResetInputs()
+    {
+        move = Vector2.zero;
+        look = Vector2.zero;
+        attackHeld = false;
+        attackBuffered = false;
+        dashPressed = false;
+    }
+
 }

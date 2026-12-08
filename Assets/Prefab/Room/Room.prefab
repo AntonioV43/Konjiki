@@ -173,6 +173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomCameraConfiner
   autoFitToTilemaps: 1
+  fillInteriorHoles: 1
   edgePadding: {x: 0, y: 0}
   bindToCinemachineOnEnable: 1
   autoAssignPlayerFollow: 1

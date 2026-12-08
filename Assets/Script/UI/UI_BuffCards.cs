@@ -1,6 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class UI_BuffCards : MonoBehaviour, IUIController
@@ -20,6 +23,8 @@ public class UI_BuffCards : MonoBehaviour, IUIController
     [SerializeField] private CardSlot[] cardSlots;
     [SerializeField] private List<BuffData> allAvailableBuffs;
 
+    private Button firstSelectableButton;
+
     public void Show()
     {
         gameObject.SetActive(true);
@@ -27,38 +32,85 @@ public class UI_BuffCards : MonoBehaviour, IUIController
         InputManager.Instance.EnableUIInput();
 
         GenerateRandomBuffs();
+        StartCoroutine(SelectFirstCardNextFrame());
     }
 
     public void Hide()
     {
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
+
         gameObject.SetActive(false);
         GameManager.Instance.PauseGame(false);
         InputManager.Instance.EnableGameplayInput();
     }
 
+    private void Update()
+    {
+        // Jika fokus hilang karena mouse lalu pemain menekan D-Pad / Left Stick, kembalikan fokus ke kartu
+        if (EventSystem.current == null || firstSelectableButton == null) return;
+
+        if (EventSystem.current.currentSelectedGameObject == null && HasGamepadNavigationInput())
+        {
+            EventSystem.current.SetSelectedGameObject(firstSelectableButton.gameObject);
+        }
+    }
+
+    private bool HasGamepadNavigationInput()
+    {
+        if (Gamepad.current == null) return false;
+
+        return Gamepad.current.dpad.ReadValue().sqrMagnitude > 0.1f ||
+               Gamepad.current.leftStick.ReadValue().sqrMagnitude > 0.2f;
+    }
+
+    private IEnumerator SelectFirstCardNextFrame()
+    {
+        // Tunggu 1 frame (unscaled) agar layout & state aktif tombol selesai diinisialisasi
+        yield return null;
+
+        if (EventSystem.current != null && firstSelectableButton != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.SetSelectedGameObject(firstSelectableButton.gameObject);
+        }
+    }
+
     private void GenerateRandomBuffs()
     {
         List<BuffData> pool = new List<BuffData>(allAvailableBuffs);
+        firstSelectableButton = null;
 
         for (int i = 0; i < cardSlots.Length; i++)
         {
-            if (pool.Count == 0) break;
+            if (pool.Count == 0)
+            {
+                if (cardSlots[i].cardButton != null)
+                    cardSlots[i].cardButton.gameObject.SetActive(false);
+                continue;
+            }
+
+            if (cardSlots[i].cardButton != null)
+                cardSlots[i].cardButton.gameObject.SetActive(true);
 
             int randomIndex = Random.Range(0, pool.Count);
             BuffData selectedBuff = pool[randomIndex];
             pool.RemoveAt(randomIndex);
 
-            if (cardSlots[i].nameText) 
+            if (cardSlots[i].nameText)
                 cardSlots[i].nameText.text = selectedBuff.buffName;
-                
-            if (cardSlots[i].descriptionText) 
+
+            if (cardSlots[i].descriptionText)
                 cardSlots[i].descriptionText.text = selectedBuff.description;
-                
-            if (cardSlots[i].iconImage && selectedBuff.icon) 
+
+            if (cardSlots[i].iconImage && selectedBuff.icon)
                 cardSlots[i].iconImage.sprite = selectedBuff.icon;
 
             cardSlots[i].cardButton.onClick.RemoveAllListeners();
             cardSlots[i].cardButton.onClick.AddListener(() => OnSelectBuff(selectedBuff));
+
+            if (firstSelectableButton == null && cardSlots[i].cardButton.interactable)
+                firstSelectableButton = cardSlots[i].cardButton;
         }
     }
 
@@ -72,7 +124,7 @@ public class UI_BuffCards : MonoBehaviour, IUIController
 
     private void ApplyBuffToPlayer(BuffData buff)
     {
-        PlayerController player = FindObjectOfType<PlayerController>();
+        PlayerController player = FindFirstObjectByType<PlayerController>();
         if (player == null) return;
 
         switch (buff.buffType)
@@ -82,11 +134,11 @@ public class UI_BuffCards : MonoBehaviour, IUIController
                 break;
 
             case BuffType.SpecialBuff:
-                // Logika untuk buff khusus (misal: projectile berlipat, dsb)
+                // Logika untuk buff khusus
                 break;
 
             case BuffType.DrawBackBuff:
-                // Logika buff efek samping (misal: ATK naik tapi MaxHP berkurang)
+                // Logika buff efek samping
                 break;
         }
     }
@@ -97,7 +149,6 @@ public class UI_BuffCards : MonoBehaviour, IUIController
         {
             case StatType.MaxHP:
                 player.Stats.MaxHP += buff.statValue;
-                // Opsional: isi HP saat ini sebanyak penambahan MaxHP
                 StatManager.Instance.Heal(player, buff.statValue);
                 break;
 

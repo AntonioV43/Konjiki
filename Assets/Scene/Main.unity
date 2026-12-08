@@ -259,6 +259,10 @@ PrefabInstance:
       propertyPath: playerPrefab
       value: 
       objectReference: {fileID: 4767366177162575350, guid: e2482c9ad21fc7f41b00b1aafa216d40, type: 3}
+    - target: {fileID: 148191330496706469, guid: 488cd7adde3487142bca2c3567e254ff, type: 3}
+      propertyPath: startRoomPrefab
+      value: 
+      objectReference: {fileID: 1603345339101652872, guid: 2105164bbf66b6f4eab59700aa6fb7e7, type: 3}
     - target: {fileID: 3500862524272551488, guid: 488cd7adde3487142bca2c3567e254ff, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.32443
