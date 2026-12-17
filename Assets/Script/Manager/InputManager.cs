@@ -18,6 +18,11 @@ public class InputManager : Singleton<InputManager>
         }
     }
     
+    private void Start()
+    {
+        EnableGameplayInput();
+    }
+
     public void EnableUIInput()
     {
         PlayerInput playerInput = FindFirstObjectByType<PlayerInput>();
@@ -32,14 +37,14 @@ public class InputManager : Singleton<InputManager>
 
     public void EnableGameplayInput()
     {
-        PlayerInput playerInput = FindFirstObjectByType<PlayerInput>();
-        if (playerInput != null)
-        {
-            playerInput.SwitchCurrentActionMap("Player");
+        PlayerInput pi = FindFirstObjectByType<PlayerInput>();
+        if (pi == null) return;
 
-            if (playerInput.TryGetComponent<InputControll>(out var controll))
-                controll.ResetInputs();
-        }
+        pi.SwitchCurrentActionMap(GameplayMap);
+        pi.currentActionMap?.Enable(); // jaga-jaga: map sama tapi sempat dimatikan
+
+        if (pi.TryGetComponent<InputControll>(out var controll))
+            controll.ResetInputs();
     }
 
 }

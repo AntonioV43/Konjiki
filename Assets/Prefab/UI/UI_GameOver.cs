@@ -99,8 +99,7 @@ public class UI_GameOver : MonoBehaviour
         Time.timeScale = 1f;
         isGameOver = false;
 
-        Scene currentScene = SceneManager.GetActiveScene();
-        SceneManager.LoadScene(currentScene.name);
+        SceneManager.LoadScene("BOOTSTRAP"); // Single: Main (additive) ikut di-unload
     }
 
     public void OnMainMenuClicked()

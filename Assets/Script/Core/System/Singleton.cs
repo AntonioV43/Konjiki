@@ -3,15 +3,27 @@ using UnityEngine;
 public class Singleton<T> : MonoBehaviour where T : Singleton<T>
 {
     public static T Instance { get; private set; }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    /// <summary>true = bertahan antar scene. Default false: ikut hancur bersama scene-nya.</summary>
+    protected virtual bool Persistent => false;
+
     protected virtual void Awake()
     {
-        if (FindObjectsOfType(GetType()).Length > 1)
+        if (Persistent)
         {
-            Destroy(gameObject);
-            return;
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            DontDestroyOnLoad(gameObject);
         }
-        Instance = (T)this;
-        DontDestroyOnLoad(gameObject);
+
+        Instance = (T)this; // untuk manager per-scene, instance terbaru selalu menang
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 }
