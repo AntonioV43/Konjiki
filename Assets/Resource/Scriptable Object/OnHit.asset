@@ -16,7 +16,7 @@ MonoBehaviour:
   category: 4
   description: 
   icon: {fileID: 0}
-  onHitType: 2
+  onHitType: 1
   triggerChance: 1
   explosionRadius: 2.2
   explosionDamageMultiplier: 0.75

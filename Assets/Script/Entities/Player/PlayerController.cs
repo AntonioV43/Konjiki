@@ -31,8 +31,11 @@ public class PlayerController : MonoBehaviour, IStatOwner
     public float dashDuration = 0.15f;
     public float dashCooldown = 1f;
 
-    [Header("Attack Settings")]
-    [Tooltip("Jumlah tembakan per detik")]
+    [Header("Weapon System")]
+    [SerializeField] private WeaponController weaponController;
+
+    [Header("Attack Settings (Fallback & Orbit Sync)")]
+    [Tooltip("Jumlah tembakan per detik (dipakai jika WeaponController kosong)")]
     public float fireRate = 3f;
     public GameObject projectilePrefab;
     public Transform firePoint;
@@ -83,6 +86,9 @@ public class PlayerController : MonoBehaviour, IStatOwner
         rb = GetComponent<Rigidbody2D>();
         mainCam = Camera.main;
         modifierHandler = GetComponent<ProjectileModifierHandler>();
+
+        if (weaponController == null)
+            weaponController = GetComponentInChildren<WeaponController>();
     }
 
     private void OnEnable()
@@ -284,10 +290,32 @@ public class PlayerController : MonoBehaviour, IStatOwner
 
     private void UpdateAttack()
     {
-        bool wantsAttack = input.attackHeld || input.attackBuffered;
+        // Jika memakai Weapon System baru, serahkan semua logika tembak & aim ke WeaponController
+        if (weaponController != null && weaponController.CurrentWeapon != null)
+        {
+            Vector2 aimDir = GetConsistentShootDirection(
+                firePoint != null ? firePoint.position : transform.position
+            );
+
+            weaponController.AimAt(aimDir);
+
+            bool wantsAttack = input.attackHeld || input.attackBuffered;
+            input.attackBuffered = false;
+
+            if (wantsAttack)
+                weaponController.RequestFire(aimDir);
+
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                weaponController.RequestReload();
+
+            return;
+        }
+
+        // Fallback: jika WeaponController belum dipasang, gunakan tembakan bawaan PlayerController
+        bool fallbackAttack = input.attackHeld || input.attackBuffered;
         input.attackBuffered = false;
 
-        if (wantsAttack && Time.time >= nextAttackTime)
+        if (fallbackAttack && Time.time >= nextAttackTime)
         {
             nextAttackTime = Time.time + AttackInterval;
             Shoot();

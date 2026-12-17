@@ -16,13 +16,13 @@ MonoBehaviour:
   category: 1
   description: 
   icon: {fileID: 0}
-  trajectoryType: 1
+  trajectoryType: 2
   waveFrequency: 14
   waveAmplitude: 6
   bounceCount: 100
   bounceOnEnemy: 1
-  orbitCount: 3
-  orbitRadius: 1.8
+  orbitCount: 5
+  orbitRadius: 3
   orbitAngularSpeed: 200
-  orbitDamageMultiplier: 0.4
+  orbitDamageMultiplier: 0.1
   orbitResupplyCooldown: 2.5

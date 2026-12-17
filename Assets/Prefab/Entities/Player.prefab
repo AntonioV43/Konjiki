@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -104,8 +104,10 @@ GameObject:
   - component: {fileID: 1043195326348628243}
   - component: {fileID: 5641549929420448267}
   - component: {fileID: 1944887599172188594}
-  - component: {fileID: 1947199129193363161}
   - component: {fileID: 788743162460565955}
+  - component: {fileID: 1947199129193363161}
+  - component: {fileID: 1361307628013754218}
+  - component: {fileID: 6439092186695152578}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -142,6 +144,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInput
   move: {x: 0, y: 0}
+  look: {x: 0, y: 0}
+  isUsingGamepad: 0
   attackHeld: 0
   attackBuffered: 0
   dashPressed: 0
@@ -261,38 +265,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!114 &1947199129193363161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4767366177162575350}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eba476d5b0ebddf489a550d847cdb173, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  moveSpeed: 5
-  normalizeDiagonal: 1
-  rotateTowardsMouse: 1
-  rotateTowardsMovement: 0
-  rotationSpeed: 720
-  dashSpeed: 15
-  dashDuration: 0.15
-  dashCooldown: 1
-  fireRate: 2
-  projectilePrefab: {fileID: 2618448626308388121, guid: 99f42304811cda643baec50f51ecb8a4, type: 3}
-  firePoint: {fileID: 161525705178510674}
-  projectileSpeed: 12
-  projectileLifetime: 2
-  stats:
-    Name: Player
-    MaxHP: 100
-    currentHP: 100
-    Attack: 10
-    Defense: 5
-  healthBar: {fileID: 0}
 --- !u!58 &788743162460565955
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -329,3 +301,66 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.5
+--- !u!114 &1947199129193363161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4767366177162575350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eba476d5b0ebddf489a550d847cdb173, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  moveSpeed: 5
+  normalizeDiagonal: 1
+  rotateTowardsAim: 1
+  rotateTowardsMovement: 0
+  rotationSpeed: 720
+  controllerAimDeadzone: 0.2
+  dashSpeed: 15
+  dashDuration: 0.15
+  dashCooldown: 1
+  fireRate: 3
+  projectilePrefab: {fileID: 2618448626308388121, guid: 99f42304811cda643baec50f51ecb8a4, type: 3}
+  firePoint: {fileID: 161525705178510674}
+  projectileSpeed: 12
+  projectileRange: 12
+  stats:
+    Name: Player
+    MaxHP: 100
+    currentHP: 100
+    Attack: 10
+    Defense: 5
+  healthBar: {fileID: 0}
+--- !u!114 &1361307628013754218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4767366177162575350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2e1e1849cf47f4dbc81ee0f1aac939, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileModifierHandler
+  activeModifiers:
+  - {fileID: 11400000, guid: f080478ec16f8344080ff4bd442a9fea, type: 2}
+--- !u!114 &6439092186695152578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4767366177162575350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f9c91082aca92f489f03415dfa182fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponController
+  currentWeapon: {fileID: 11400000, guid: dc1612955dfcffd4d901121280a04aad, type: 2}
+  firePoint: {fileID: 161525705178510674}
+  weaponRenderer: {fileID: 6398732025905480909}
+  audioSource: {fileID: 0}

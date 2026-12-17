@@ -16,9 +16,9 @@ MonoBehaviour:
   category: 2
   description: 
   icon: {fileID: 0}
-  behaviourType: 1
+  behaviourType: 2
   homingRadius: 6
-  homingTurnSpeed: 360
+  homingTurnSpeed: 180
   pierceCount: 2
   pierceDamageMultiplier: 1
   returnSpeedMultiplier: 1.2
