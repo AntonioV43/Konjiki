@@ -47,5 +47,5 @@ MonoBehaviour:
   roomPrefabs:
   - {fileID: 1603345339101652872, guid: 859659ac754ea7347839f3b131459298, type: 3}
   - {fileID: 1603345339101652872, guid: 2105164bbf66b6f4eab59700aa6fb7e7, type: 3}
-  startRoomPrefab: {fileID: 1603345339101652872, guid: 859659ac754ea7347839f3b131459298, type: 3}
-  playerPrefab: {fileID: 0}
+  startRoomPrefab: {fileID: 1603345339101652872, guid: 2105164bbf66b6f4eab59700aa6fb7e7, type: 3}
+  playerPrefab: {fileID: 4767366177162575350, guid: e2482c9ad21fc7f41b00b1aafa216d40, type: 3}

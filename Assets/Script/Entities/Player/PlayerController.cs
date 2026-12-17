@@ -425,7 +425,21 @@ public class PlayerController : MonoBehaviour, IStatOwner
     private void HandleDeath(IStatOwner owner)
     {
         if (owner != (IStatOwner)this) return;
+
         Debug.Log($"{stats.Name} died.");
+
+        // Matikan input & gerak player
+        if (input != null)
+            input.enabled = false;
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+
+        this.enabled = false;
+
+        // Tampilkan layar Game Over
+        if (UI_GameOver.Instance != null)
+            UI_GameOver.Instance.ShowGameOver();
     }
 
     #endregion
